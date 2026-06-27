@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>6-Month Reinvention System</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0B0D12;--surface:#13161E;--card:#191D28;--border:#222638;
+  --accent:#E94560;--gold:#F5A623;--green:#2ECC71;--blue:#4A90D9;--purple:#9B59B6;
+  --orange:#E67E22;--t1:#EEF0F8;--t2:#7D85A0;--t3:#454D66;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--t1);font-family:system-ui,-apple-system,sans-serif;min-height:100vh;padding-bottom:80px}
+.mono{font-family:'Courier New',monospace}
+
+/* NAV */
+.topbar{position:fixed;top:0;left:0;right:0;z-index:200;height:52px;background:rgba(11,13,18,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px}
+.topbar-logo{display:flex;align-items:center;gap:8px}
+.topbar-mark{font-size:18px;color:var(--accent)}
+.topbar-name{font-family:'Courier New',monospace;font-size:12px;font-weight:800;letter-spacing:1px}
+.month-ctrl{display:flex;align-items:center;gap:6px}
+.month-label{font-family:'Courier New',monospace;font-size:10px;color:var(--t3);letter-spacing:1px}
+.month-btn{width:22px;height:22px;border-radius:4px;border:1px solid var(--border);background:transparent;color:var(--t2);cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;line-height:1}
+.month-num{font-family:'Courier New',monospace;font-size:15px;font-weight:800;min-width:16px;text-align:center}
+
+/* BOTTOM NAV */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:200;background:rgba(19,22,30,.95);backdrop-filter:blur(16px);border-top:1px solid var(--border);display:flex}
+.nav-btn{flex:1;padding:10px 0;border:none;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;border-top:2px solid transparent;transition:border-color .15s}
+.nav-btn.active{border-top-color:var(--accent)}
+.nav-icon{font-size:17px}
+.nav-txt{font-family:'Courier New',monospace;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase}
+
+/* VIEWS */
+.view{display:none;padding:68px 16px 24px}
+.view.active{display:block}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:14px}
+.card-accent{border-left:3px solid var(--accent)}
+.eyebrow{font-family:'Courier New',monospace;font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--t3);margin-bottom:8px}
+.eyebrow.c-accent{color:var(--accent)}
+.eyebrow.c-gold{color:var(--gold)}
+
+/* HERO BANNER */
+.hero-banner{border-radius:14px;padding:24px;margin-bottom:20px;position:relative;overflow:hidden}
+.hero-banner::before{content:'';position:absolute;inset:0;opacity:.07;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:32px 32px}
+.hero-banner-inner{position:relative;z-index:1}
+.hero-icon{font-size:26px;margin-bottom:10px}
+.hero-tag{font-family:'Courier New',monospace;font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;margin-bottom:6px}
+.hero-title{font-size:22px;font-weight:900;letter-spacing:-.5px;margin-bottom:6px}
+.hero-theme{font-size:13px;color:var(--t2);margin-bottom:18px}
+.hero-btns{display:flex;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:8px;cursor:pointer;font-size:13px;font-weight:700;padding:11px 18px;text-decoration:none;transition:opacity .15s,transform .15s;font-family:inherit}
+.btn:hover{opacity:.87;transform:translateY(-1px)}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-ghost{background:transparent;color:var(--t2);border:1.5px solid var(--border)}
+.btn-gold{background:var(--gold);color:#0B0D12}
+.btn-sm{padding:7px 14px;font-size:12px}
+.btn-full{width:100%}
+
+/* MONTH STRIP */
+.month-strip{display:flex;gap:6px;margin-bottom:20px;overflow-x:auto;padding-bottom:4px}
+.month-strip::-webkit-scrollbar{height:3px}
+.month-strip::-webkit-scrollbar-track{background:transparent}
+.month-strip::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.month-pip{flex-shrink:0;width:44px;height:52px;border-radius:8px;border:1.5px solid var(--border);background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;transition:border-color .15s,background .15s}
+.month-pip.active{background:rgba(233,69,96,.12)}
+.pip-icon{font-size:14px}
+.pip-label{font-family:'Courier New',monospace;font-size:9px;font-weight:700;letter-spacing:1px}
+
+/* NON-NEGOTIABLES */
+.nn-item{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--border)}
+.nn-item:last-child{border-bottom:none}
+.nn-arrow{flex-shrink:0;font-family:'Courier New',monospace;font-weight:800;font-size:14px;margin-top:1px}
+.nn-text{font-size:14px;color:var(--t1);line-height:1.55}
+
+/* ROUTINES GRID */
+.routines-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.routine-step{display:flex;gap:8px;margin-bottom:7px;align-items:flex-start}
+.routine-num{font-family:'Courier New',monospace;font-size:11px;color:var(--t3);flex-shrink:0;margin-top:1px}
+.routine-txt{font-size:12px;color:var(--t2);line-height:1.5}
+
+/* TABS */
+.tabs{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+.tab{padding:6px 14px;border-radius:20px;border:1.5px solid var(--border);background:transparent;cursor:pointer;font-family:'Courier New',monospace;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--t3);transition:all .15s}
+.tab.active{background:rgba(233,69,96,.12);border-color:var(--accent);color:var(--accent)}
+
+/* CALLOUT */
+.callout{border-radius:8px;padding:14px 16px;margin:14px 0}
+.callout-label{font-family:'Courier New',monospace;font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:6px}
+.callout-text{font-size:14px;line-height:1.65;font-style:italic}
+
+/* INCOME OPTIONS */
+.income-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:10px}
+.income-label{font-size:14px;font-weight:700;margin-bottom:4px}
+.income-desc{font-size:13px;color:var(--t1);margin-bottom:4px}
+.income-best{font-size:12px;color:var(--t2);font-style:italic}
+
+/* TAGS */
+.tag{display:inline-block;padding:4px 10px;border-radius:20px;font-family:'Courier New',monospace;font-size:11px;font-weight:700;letter-spacing:1px;margin:3px}
+
+/* WEEKLY CHALLENGES */
+.challenge-card{background:var(--card);border:1px solid var(--border);border-left:3px solid;border-radius:10px;padding:14px 16px;margin-bottom:12px}
+.challenge-week{font-family:'Courier New',monospace;font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:6px}
+.challenge-text{font-size:14px;color:var(--t1);line-height:1.6}
+
+/* REFLECTION */
+.reflect-q{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:12px}
+.reflect-label{font-size:14px;font-weight:600;color:var(--t1);margin-bottom:10px;line-height:1.5}
+textarea{width:100%;background:var(--surface);border:1.5px solid var(--border);border-radius:6px;color:var(--t1);font-family:inherit;font-size:13px;padding:10px 12px;resize:vertical;outline:none;line-height:1.6}
+textarea:focus{border-color:var(--t3)}
+
+/* AUDIT FORM */
+.audit-section-pills{display:flex;gap:6px;margin-bottom:18px;overflow-x:auto;padding-bottom:4px}
+.audit-section-pills::-webkit-scrollbar{display:none}
+.section-pill{flex-shrink:0;padding:6px 12px;border-radius:20px;border:1.5px solid var(--border);background:transparent;cursor:pointer;font-family:'Courier New',monospace;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--t3);transition:all .15s}
+.section-pill.active{background:rgba(233,69,96,.1)}
+
+.audit-card{border-radius:12px;padding:22px;margin-bottom:14px;border:1px solid var(--border);border-left:3px solid}
+.audit-q{margin-bottom:20px}
+.audit-q:last-child{margin-bottom:0}
+.q-label{font-size:14px;color:var(--t1);font-weight:500;margin-bottom:10px;line-height:1.5;display:block}
+
+/* YES/NO */
+.yn-row{display:flex;gap:8px}
+.yn-btn{padding:8px 22px;border-radius:6px;border:1.5px solid var(--border);background:var(--surface);cursor:pointer;font-family:'Courier New',monospace;font-size:12px;font-weight:700;letter-spacing:1px;transition:all .15s;color:var(--t2)}
+.yn-btn.yes.selected{border-color:var(--green);background:rgba(46,204,113,.12);color:var(--green)}
+.yn-btn.no.selected{border-color:var(--accent);background:rgba(233,69,96,.12);color:var(--accent)}
+
+/* SCORE SLIDER */
+.slider-row{display:flex;align-items:center;gap:12px}
+input[type=range]{flex:1;height:4px;cursor:pointer;accent-color:var(--accent)}
+.slider-val{font-family:'Courier New',monospace;font-size:22px;font-weight:800;min-width:28px;text-align:right}
+
+/* NUMBER INPUT */
+.number-row{display:flex;align-items:center;gap:8px}
+.currency{font-family:'Courier New',monospace;font-size:13px;color:var(--t2)}
+input[type=number]{background:var(--surface);border:1.5px solid var(--border);border-radius:6px;color:var(--t1);font-family:'Courier New',monospace;font-size:16px;padding:8px 12px;outline:none;width:140px}
+
+/* AUDIT NAV */
+.audit-nav{display:flex;gap:10px;margin-top:4px}
+
+/* FEEDBACK */
+.feedback-card{background:var(--card);border:1px solid rgba(245,166,35,.3);border-left:3px solid var(--gold);border-radius:12px;padding:24px;margin-bottom:20px}
+.feedback-score{font-family:'Courier New',monospace;font-size:24px;font-weight:900;color:var(--gold);margin-bottom:16px}
+.feedback-section{margin-bottom:16px}
+.feedback-section-title{font-family:'Courier New',monospace;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.feedback-text{font-size:15px;color:var(--t1);line-height:1.7}
+.chip-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.chip{padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;border:1px solid}
+
+/* LOADING */
+.loading{text-align:center;padding:40px 20px}
+.loading-spinner{width:32px;height:32px;border:3px solid var(--border);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* AUDIT AREAS TABLE */
+.audit-area{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);align-items:flex-start}
+.audit-area:last-child{border-bottom:none}
+.area-name{font-family:'Courier New',monospace;font-size:12px;font-weight:700;min-width:90px;flex-shrink:0;margin-top:1px}
+.area-desc{font-size:13px;color:var(--t2)}
+
+/* DISCIPLINE SCORE */
+.disc-item{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--border)}
+.disc-item:last-child{border-bottom:none}
+.disc-num{font-family:'Courier New',monospace;font-size:12px;color:var(--t3);min-width:18px}
+.disc-label{font-size:14px;color:var(--t1)}
+
+/* UTIL */
+.divider{height:1px;background:var(--border);margin:20px 0}
+.space{height:12px}
+.text-mid{color:var(--t2)}
+.text-dim{color:var(--t3)}
+.text-sm{font-size:13px}
+.text-xs{font-size:12px}
+.italic{font-style:italic}
+.bold{font-weight:700}
+.mt-8{margin-top:8px}
+.mb-8{margin-bottom:8px}
+.mb-14{margin-bottom:14px}
+.lh{line-height:1.7}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-logo">
+    <span class="topbar-mark">◈</span>
+    <span class="topbar-name mono">REINVENTION</span>
+  </div>
+  <div class="month-ctrl">
+    <span class="month-label mono">MONTH</span>
+    <button class="month-btn" onclick="changeMonth(-1)">−</button>
+    <span class="month-num" id="month-display" style="color:var(--accent)">1</span>
+    <button class="month-btn" onclick="changeMonth(1)">+</button>
+  </div>
+</div>
+
+<!-- HOME VIEW -->
+<div class="view active" id="view-home">
+
+  <div id="hero-banner" class="hero-banner" style="background:linear-gradient(135deg,var(--card) 0%,rgba(233,69,96,.12) 100%);border:1px solid rgba(233,69,96,.3)">
+    <div class="hero-banner-inner">
+      <div class="hero-icon" id="hero-icon">◈</div>
+      <div class="hero-tag mono text-dim" id="hero-tag">MONTH 1 OF 6</div>
+      <h2 class="hero-title" id="hero-title">Identity Reset</h2>
+      <p class="hero-theme text-mid" id="hero-theme">Break old patterns · Build a new self-concept</p>
+      <div class="hero-btns">
+        <button class="btn btn-primary" onclick="setView('audit')">Start Today's Audit →</button>
+        <button class="btn btn-ghost" onclick="setView('course')">View Month</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Month journey strip -->
+  <div class="eyebrow mb-8">Your Journey</div>
+  <div class="month-strip" id="month-strip"></div>
+
+  <!-- Non-negotiables -->
+  <div class="card">
+    <div class="eyebrow mb-8">Today's Non-Negotiables</div>
+    <div id="home-nn"></div>
+  </div>
+
+  <!-- Routines -->
+  <div class="routines-grid">
+    <div class="card" style="margin-bottom:0">
+      <div class="eyebrow mb-8">Morning</div>
+      <div class="routine-step"><span class="routine-num">1.</span><span class="routine-txt">Make your bed</span></div>
+      <div class="routine-step"><span class="routine-num">2.</span><span class="routine-txt">Drink water</span></div>
+      <div class="routine-step"><span class="routine-num">3.</span><span class="routine-txt">Read identity statement</span></div>
+      <div class="routine-step"><span class="routine-num">4.</span><span class="routine-txt">Review top 3 goals</span></div>
+      <div class="routine-step"><span class="routine-num">5.</span><span class="routine-txt">Start most important task</span></div>
+    </div>
+    <div class="card" style="margin-bottom:0">
+      <div class="eyebrow mb-8">Evening</div>
+      <div class="routine-step"><span class="routine-num">1.</span><span class="routine-txt">List 3 wins</span></div>
+      <div class="routine-step"><span class="routine-num">2.</span><span class="routine-txt">Check habit tracker</span></div>
+      <div class="routine-step"><span class="routine-num">3.</span><span class="routine-txt">Journal what you learned</span></div>
+      <div class="routine-step"><span class="routine-num">4.</span><span class="routine-txt">Plan tomorrow's top priority</span></div>
+    </div>
+  </div>
+
+  <div class="callout" style="background:rgba(233,69,96,.07);border:1px solid rgba(233,69,96,.2);border-left:3px solid var(--accent)">
+    <div class="callout-label" style="color:var(--accent)">Recovery Protocol</div>
+    <div class="callout-text text-mid">If you fall off: don't catch up, don't judge yourself. Do one non-negotiable today to restart momentum. One miss is human. Two in a row is a new pattern.</div>
+  </div>
+</div>
+
+<!-- COURSE VIEW -->
+<div class="view" id="view-course">
+  <div class="month-strip" id="course-strip"></div>
+
+  <div id="course-hero" class="hero-banner" style="border:1px solid rgba(233,69,96,.3);margin-bottom:18px"></div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="setCourseTab('overview',this)">Overview</button>
+    <button class="tab" onclick="setCourseTab('habits',this)">Habits</button>
+    <button class="tab" onclick="setCourseTab('challenges',this)">Challenges</button>
+    <button class="tab" onclick="setCourseTab('reflect',this)">Reflect</button>
+  </div>
+
+  <div id="course-content"></div>
+</div>
+
+<!-- AUDIT VIEW -->
+<div class="view" id="view-audit">
+  <div id="audit-container"></div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button class="nav-btn active" onclick="setView('home')" id="nav-home">
+    <span class="nav-icon">⌂</span>
+    <span class="nav-txt" style="color:var(--accent)">Home</span>
+  </button>
+  <button class="nav-btn" onclick="setView('course')" id="nav-course">
+    <span class="nav-icon" style="color:var(--t3)">◈</span>
+    <span class="nav-txt" style="color:var(--t3)">Course</span>
+  </button>
+  <button class="nav-btn" onclick="setView('audit')" id="nav-audit">
+    <span class="nav-icon" style="color:var(--t3)">✦</span>
+    <span class="nav-txt" style="color:var(--t3)">Daily Audit</span>
+  </button>
+</div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+const COLORS = ['#E94560','#F5A623','#2ECC71','#4A90D9','#9B59B6','#E67E22'];
+const ICONS  = ['◈','⬡','◉','◇','⬟','★'];
+
+const MONTHS = [
+  {
+    number:1, title:'Identity Reset', theme:'Break old patterns · Build a new self-concept',
+    why:'Your habits flow from your beliefs about yourself. Change the belief and the habits become easy. Everything else — discipline, fitness, finances — rests on your self-concept. That is why identity comes first.',
+    goal:'Write, speak, and act as if you are already the person you intend to become. You are not working toward the identity — you are inhabiting it now.',
+    nonNegotiables:['Write your Future Self identity statement every morning, by hand','10 minutes of free journaling — no rules, just honesty','Read 10 pages of a personal development book','Say your identity statement aloud at least once','Each week: identify and drop ONE limiting belief'],
+    script:'"I am disciplined, confident, financially stable, and physically strong. I keep the promises I make to myself. I take consistent action every day, even when motivation is absent. I am not who I was — I am who I have chosen to become."',
+    weeklyChallenges:['Do one thing your old self would have avoided out of fear or comfort','Tell someone in your life about the transformation you are starting','Cut one habit that contradicts your new identity','Write a one-page letter from your future self looking back at this month'],
+    reflection:['What old identity am I leaving behind?','What is one piece of evidence that I am becoming the new version of myself?','What limiting belief am I still carrying that needs more work?'],
+  },
+  {
+    number:2, title:'Discipline Bootcamp', theme:'Build consistency · Eliminate excuses',
+    why:'Motivation is unreliable. Discipline is a skill. Without a disciplined foundation every fitness programme and income plan collapses within weeks. Month 2 builds the operating system that everything else runs on.',
+    goal:'Stop waiting to feel ready. Build systems that make action automatic.',
+    nonNegotiables:['Wake at the same time every day — including weekends','30 minutes of exercise (any form — consistency, not performance)','Complete your single most important task before checking your phone','Keep a No Excuses journal — write what you did vs what you planned','Track every habit daily'],
+    rule:'Never miss the same habit twice in a row. One miss is human. Two misses is a new pattern forming.',
+    disciplineScore:['Focus','Productivity','Consistency','Self-control','Follow-through'],
+    weeklyChallenges:['No phone for the first 60 minutes after waking','Complete every planned task for 7 straight days','Add a cold-water element to your morning routine','Teach someone one discipline strategy you have learned'],
+    reflection:['Which non-negotiable was hardest to keep — and why?','What excuse did you catch yourself making most often?','What proof do you now have that discipline is a skill, not a personality trait?'],
+  },
+  {
+    number:3, title:'Physical Transformation', theme:'Look better · Feel stronger · Move more',
+    why:'Your body is the most visible signal of your standards. When you look in the mirror and see someone who takes care of themselves, your confidence changes. Month 3 is a full physical upgrade — inside and out.',
+    goal:'Build the physical foundation that sustains everything else.',
+    nonNegotiables:['Drink 2–3 litres of water daily','Walk 8,000–10,000 steps per day','Exercise 4–5 times per week','Consistent sleep time — aim for 7–8 hours','Remove or sharply reduce processed food and liquid calories'],
+    appearance:['Daily skincare routine (cleanser, moisturiser, SPF minimum)','Replace worn or ill-fitting clothes with items that fit well now','Work on posture: shoulder blades back and down, chin parallel to floor','Take a photo on Day 1, Day 15, and Day 30 — same pose, same lighting'],
+    confidenceChallenge:'Speak to one new person every day. It does not need to be long or impressive. The point is to practise initiating contact and becoming comfortable with social friction.',
+    weeklyChallenges:['Track every meal — not to restrict, but to become aware','Try a new form of exercise you have never done before','Spend one full day off technology — see how your energy changes','Write down 10 things you appreciate about your body and physical capability'],
+    reflection:['What physical change has had the most impact on how you feel day-to-day?','How has your energy level changed compared to Month 1?','What will you carry into Month 4 from the physical habits you have built?'],
+  },
+  {
+    number:4, title:'Financial Upgrade', theme:'Generate income · Build money awareness',
+    why:'This month you stop being passive about money and start generating it. The goal is not to get rich in 30 days — it is to prove to yourself that you can create income through your own effort and initiative.',
+    goal:'Earn at least $5–25 every day. Small and consistent beats sporadic and large.',
+    nonNegotiables:['Take at least one income-generating action every day','Track every dollar — income and expenses','Do a weekly financial review every Sunday','Research one new income opportunity per week','Set and review your monthly income target'],
+    incomeOptions:[
+      {label:'A — Job Search Mastery',desc:'Polish your CV, practise interviews, and land better employment',bestIf:'You need a stable income base first'},
+      {label:'B — AI Tools & Automation',desc:'Offer AI-powered services to businesses',bestIf:'You are tech-comfortable and self-directed'},
+      {label:'C — CV & Cover Letter Service',desc:'Charge a fee to write professional CVs for others',bestIf:'You have strong writing skills'},
+      {label:'D — Teaching & Tutoring',desc:'Offer lessons in a subject you know well',bestIf:'You have knowledge others will pay for'},
+    ],
+    targets:['Month 4: $100 – $500','Month 5: $500 – $1,500','Month 6: $1,500+'],
+    weeklyChallenges:['Send 5 pitches or proposals for your income vehicle','Find and speak to one person already earning from the same method','Track every dollar — income and expenses — for 7 days','Identify one recurring expense you can eliminate this month'],
+    reflection:['What was harder about earning money than you expected?','What did you learn about your skills and what people will pay for?','What will you do differently in Month 5 to increase your income?'],
+  },
+  {
+    number:5, title:'Skill & Opportunity Expansion', theme:'Become more valuable · Build your platform',
+    why:'Income scales with value. This month you go deeper on your income vehicle and add a marketable skill that compounds your opportunities. You also begin building a visible presence in your field.',
+    goal:'Add one marketable skill this month and make it visible.',
+    nonNegotiables:['Dedicate 30–60 minutes daily to learning your chosen skill','Create one portfolio piece per week','Apply for or pitch to at least two opportunities per week','Reach out to one professional in your target field','Publish one piece of useful content online'],
+    skills:['AI tools and prompt engineering','Canva and visual design','Digital marketing','Content creation (video or written)','CV writing and personal branding','Data analysis or basic coding'],
+    weeklyChallenges:['Complete a free online course or tutorial in your chosen skill','Ask for feedback on your portfolio piece from someone in the field','Raise your rates or pitch a higher-value client','Document your skill progress — before and after examples'],
+    reflection:['What skill surprised you most with how quickly it improved?','Which opportunity felt most aligned with your strengths?','What is the one thing you will double down on in Month 6?'],
+  },
+  {
+    number:6, title:'The Level-Up Phase', theme:'Lock in the new identity · Operate at your peak',
+    why:'Month 6 is not about adding more — it is about integrating everything. You now operate from your new identity automatically. This month you audit, celebrate, and set the trajectory for the next chapter.',
+    goal:'Operate as your new identity permanently and set the next chapter\'s direction.',
+    nonNegotiables:['Complete all six audit areas honestly','Write your future self letter','Set your next 6-month goal with full specificity','Share your biggest transformation win with someone','Plan the next chapter with the same level of intention'],
+    auditAreas:[
+      {area:'Mindset',what:'Confidence, self-concept, emotional regulation'},
+      {area:'Health',what:'Energy, fitness, physical appearance'},
+      {area:'Discipline',what:'Consistency, follow-through, habit strength'},
+      {area:'Finances',what:'Monthly income, savings, money awareness'},
+      {area:'Skills',what:'New capabilities acquired and deployed'},
+      {area:'Network',what:'Professional relationships created or deepened'},
+    ],
+    finalChallenge:'Write 1–2 pages as if you are your future self, one year from now, looking back at this six-month period. Describe who you became, what changed most, which habits were the turning point, and what you would tell someone just starting their own reinvention.',
+    weeklyChallenges:['Score yourself 1–10 in all six audit areas and write what drove each score','Share your biggest transformation win with someone who could benefit from it','Plan your next 6-month chapter with the same level of intention','Write your future self letter'],
+    reflection:['What is the single biggest change in who you are compared to Day 1?','Which month was the hardest — and why do you think that is?','What does your next 6-month chapter look like?'],
+  },
+];
+
+const AUDIT_QUESTIONS = [
+  {id:'identity_statement',sec:'IDENTITY',label:'Read your identity statement today?',type:'yn'},
+  {id:'limiting_belief',sec:'IDENTITY',label:'Acted against an old limiting belief?',type:'yn'},
+  {id:'identity_note',sec:'IDENTITY',label:'One way you showed up as your future self today:',type:'text',placeholder:'e.g. Started the task before I felt ready'},
+  {id:'wake_time',sec:'DISCIPLINE',label:'Woke up on time?',type:'yn'},
+  {id:'mit_done',sec:'DISCIPLINE',label:'Completed your most important task first?',type:'yn'},
+  {id:'discipline_score',sec:'DISCIPLINE',label:'Discipline score today (1–10):',type:'score'},
+  {id:'water_done',sec:'BODY',label:'Drank 2–3 litres of water?',type:'yn'},
+  {id:'exercise_done',sec:'BODY',label:'Exercised today?',type:'yn'},
+  {id:'steps_done',sec:'BODY',label:'Hit your step target (8,000+)?',type:'yn'},
+  {id:'sleep_score',sec:'BODY',label:'Sleep quality last night (1–10):',type:'score'},
+  {id:'income_action',sec:'FINANCES',label:'Took an income-generating action?',type:'yn'},
+  {id:'income_earned',sec:'FINANCES',label:'Amount earned today ($):',type:'number'},
+  {id:'income_note',sec:'FINANCES',label:'What was that action?',type:'text',placeholder:'e.g. Sent 3 proposals, completed a session'},
+  {id:'journaled',sec:'MINDSET',label:'Journaled today?',type:'yn'},
+  {id:'read_done',sec:'MINDSET',label:'Read 10 pages?',type:'yn'},
+  {id:'energy_score',sec:'MINDSET',label:'Energy level today (1–10):',type:'score'},
+  {id:'win',sec:'MINDSET',label:'Biggest win today:',type:'text',placeholder:'No matter how small — write it'},
+  {id:'struggle',sec:'MINDSET',label:'What was hardest today?',type:'text',placeholder:'Be honest — this is where growth hides'},
+];
+const AUDIT_SECTIONS = ['IDENTITY','DISCIPLINE','BODY','FINANCES','MINDSET'];
+const SEC_COLORS = {IDENTITY:'#E94560',DISCIPLINE:'#F5A623',BODY:'#2ECC71',FINANCES:'#4A90D9',MINDSET:'#9B59B6'};
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let currentMonth = 1;
+let currentView = 'home';
+let courseTab = 'overview';
+let auditSec = 0;
+let auditAnswers = {};
+let auditState = 'form'; // form | loading | result
+let feedbackText = '';
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+function init(){
+  renderHomeStrip();
+  renderCourseStrip();
+  renderHome();
+  renderCourse();
+  renderAudit();
+}
+
+// ─── VIEW SWITCHING ──────────────────────────────────────────────────────────
+function setView(v){
+  currentView = v;
+  document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(btn=>{
+    btn.classList.remove('active');
+    btn.querySelector('.nav-icon').style.color='var(--t3)';
+    btn.querySelector('.nav-txt').style.color='var(--t3)';
+  });
+  const nb = document.getElementById('nav-'+v);
+  if(nb){
+    nb.classList.add('active');
+    nb.querySelector('.nav-icon').style.color='var(--accent)';
+    nb.querySelector('.nav-txt').style.color='var(--accent)';
+  }
+  window.scrollTo(0,0);
+  if(v==='course') renderCourse();
+  if(v==='audit') renderAudit();
+}
+
+// ─── MONTH CHANGE ────────────────────────────────────────────────────────────
+function changeMonth(dir){
+  currentMonth = Math.max(1,Math.min(6,currentMonth+dir));
+  const m = MONTHS[currentMonth-1];
+  const c = COLORS[currentMonth-1];
+  document.getElementById('month-display').textContent = currentMonth;
+  document.getElementById('month-display').style.color = c;
+  renderHome();
+  renderHomeStrip();
+  renderCourseStrip();
+  if(currentView==='course') renderCourse();
+}
+
+function setMonth(n){
+  currentMonth = n;
+  const c = COLORS[n-1];
+  document.getElementById('month-display').textContent = n;
+  document.getElementById('month-display').style.color = c;
+  renderHome();
+  renderHomeStrip();
+  renderCourseStrip();
+  if(currentView==='course') renderCourse();
+}
+
+// ─── HOME ────────────────────────────────────────────────────────────────────
+function renderHome(){
+  const m = MONTHS[currentMonth-1];
+  const c = COLORS[currentMonth-1];
+  const icon = ICONS[currentMonth-1];
+
+  // Hero
+  const banner = document.getElementById('hero-banner');
+  banner.style.background = `linear-gradient(135deg,var(--card) 0%,${c}18 100%)`;
+  banner.style.border = `1px solid ${c}44`;
+  document.getElementById('hero-icon').textContent = icon;
+  document.getElementById('hero-icon').style.color = c;
+  document.getElementById('hero-tag').textContent = `MONTH ${currentMonth} OF 6`;
+  document.getElementById('hero-title').textContent = m.title;
+  document.getElementById('hero-theme').textContent = m.theme;
+
+  // Non-negotiables
+  const nn = document.getElementById('home-nn');
+  nn.innerHTML = m.nonNegotiables.map(n=>`
+    <div class="nn-item">
+      <span class="nn-arrow mono" style="color:${c}">→</span>
+      <span class="nn-text">${n}</span>
+    </div>`).join('');
+}
+
+function renderHomeStrip(){
+  const strip = document.getElementById('month-strip');
+  strip.innerHTML = MONTHS.map((m,i)=>{
+    const c = COLORS[i];
+    const active = i+1===currentMonth;
+    return `<button class="month-pip${active?' active':''}" onclick="setMonth(${i+1})" style="${active?`border-color:${c}`:''}">
+      <span class="pip-icon" style="color:${active?c:'var(--t3)'}">${ICONS[i]}</span>
+      <span class="pip-label mono" style="color:${active?c:'var(--t3)'}">M${i+1}</span>
+    </button>`;
+  }).join('');
+}
+
+// ─── COURSE ──────────────────────────────────────────────────────────────────
+function renderCourseStrip(){
+  const strip = document.getElementById('course-strip');
+  if(!strip) return;
+  strip.innerHTML = MONTHS.map((m,i)=>{
+    const c = COLORS[i];
+    const active = i+1===currentMonth;
+    return `<button class="month-pip${active?' active':''}" onclick="setMonth(${i+1})" style="${active?`border-color:${c}`:''}">
+      <span class="pip-icon" style="color:${active?c:'var(--t3)'}">${ICONS[i]}</span>
+      <span class="pip-label mono" style="color:${active?c:'var(--t3)'}">M${i+1}</span>
+    </button>`;
+  }).join('');
+}
+
+function setCourseTab(tab, el){
+  courseTab = tab;
+  document.querySelectorAll('.tab').forEach(t=>{
+    t.classList.remove('active');
+    t.style.borderColor='var(--border)';
+    t.style.color='var(--t3)';
+    t.style.background='transparent';
+  });
+  const c = COLORS[currentMonth-1];
+  el.classList.add('active');
+  el.style.borderColor=c;
+  el.style.color=c;
+  el.style.background=`${c}18`;
+  renderCourseContent();
+}
+
+function renderCourse(){
+  const m = MONTHS[currentMonth-1];
+  const c = COLORS[currentMonth-1];
+  const icon = ICONS[currentMonth-1];
+
+  // Hero
+  const hero = document.getElementById('course-hero');
+  hero.style.background = `linear-gradient(135deg,var(--card) 0%,${c}14 100%)`;
+  hero.style.border = `1px solid ${c}44`;
+  hero.innerHTML = `<div class="hero-banner-inner" style="display:flex;gap:14px;align-items:center">
+    <span style="font-size:26px;color:${c}">${icon}</span>
+    <div>
+      <div class="eyebrow" style="color:${c}">Month ${currentMonth}</div>
+      <div class="hero-title" style="font-size:19px">${m.title}</div>
+      <div class="hero-theme">${m.theme}</div>
+    </div>
+  </div>`;
+
+  // Reset tab styles
+  document.querySelectorAll('.tab').forEach(t=>{
+    t.classList.remove('active');
+    t.style.borderColor='var(--border)';
+    t.style.color='var(--t3)';
+    t.style.background='transparent';
+  });
+  const firstTab = document.querySelector('.tab');
+  if(firstTab){
+    firstTab.classList.add('active');
+    firstTab.style.borderColor=c;
+    firstTab.style.color=c;
+    firstTab.style.background=`${c}18`;
+  }
+  courseTab='overview';
+  renderCourseContent();
+}
+
+function renderCourseContent(){
+  const m = MONTHS[currentMonth-1];
+  const c = COLORS[currentMonth-1];
+  const el = document.getElementById('course-content');
+
+  if(courseTab==='overview'){
+    let html = `
+      <div class="card">
+        <div class="eyebrow mb-8">Why this month</div>
+        <p class="lh text-sm">${m.why}</p>
+      </div>
+      <div class="callout" style="background:${c}0D;border:1px solid ${c}33;border-left:3px solid ${c}">
+        <div class="callout-label" style="color:${c}">Monthly Goal</div>
+        <div class="callout-text">${m.goal}</div>
+      </div>`;
+
+    if(m.script){
+      html += `<div class="card" style="background:var(--bg);border:1.5px solid ${c}44;margin-top:4px">
+        <div class="eyebrow mb-8" style="color:${c}">Read Every Morning</div>
+        <p style="font-size:15px;line-height:1.8;font-style:italic;color:var(--t1)">${m.script}</p>
+      </div>`;
+    }
+
+    if(m.incomeOptions){
+      html += `<div class="eyebrow mt-8 mb-8">Choose Your Income Vehicle</div>`;
+      m.incomeOptions.forEach(opt=>{
+        html += `<div class="income-card" style="border-left:3px solid ${c}">
+          <div class="income-label" style="color:${c}">${opt.label}</div>
+          <div class="income-desc">${opt.desc}</div>
+          <div class="income-best">Best if: ${opt.bestIf}</div>
+        </div>`;
+      });
+    }
+
+    if(m.targets){
+      html += `<div class="card"><div class="eyebrow mb-8">Revenue Targets</div>`;
+      m.targets.forEach(t=>{
+        html += `<div style="display:flex;gap:8px;margin-bottom:7px;align-items:center">
+          <span style="color:var(--gold);font-family:'Courier New',monospace">◆</span>
+          <span style="font-size:14px">${t}</span>
+        </div>`;
+      });
+      html += `</div>`;
+    }
+
+    if(m.auditAreas){
+      html += `<div class="card"><div class="eyebrow mb-8">Six-Month Audit Areas</div>`;
+      m.auditAreas.forEach(a=>{
+        html += `<div class="audit-area">
+          <span class="area-name mono" style="color:${c}">${a.area}</span>
+          <span class="area-desc">${a.what}</span>
+        </div>`;
+      });
+      html += `</div>`;
+    }
+
+    if(m.finalChallenge){
+      html += `<div class="callout" style="background:rgba(245,166,35,.07);border:1px solid rgba(245,166,35,.25);border-left:3px solid var(--gold)">
+        <div class="callout-label" style="color:var(--gold)">Final Challenge</div>
+        <div class="callout-text">${m.finalChallenge}</div>
+      </div>`;
+    }
+
+    el.innerHTML = html;
+  }
+
+  else if(courseTab==='habits'){
+    let html = `<div class="eyebrow mb-8">Daily Non-Negotiables</div>`;
+    m.nonNegotiables.forEach(nn=>{
+      html += `<div class="card card-accent" style="border-left-color:${c};margin-bottom:10px;padding:14px 16px">
+        <div style="display:flex;gap:12px;align-items:flex-start">
+          <span style="color:${c};font-family:'Courier New',monospace;font-weight:800;font-size:15px;flex-shrink:0">→</span>
+          <span style="font-size:14px;line-height:1.6">${nn}</span>
+        </div>
+      </div>`;
+    });
+
+    if(m.rule){
+      html += `<div class="callout" style="background:rgba(245,166,35,.07);border:1px solid rgba(245,166,35,.25);border-left:3px solid var(--gold)">
+        <div class="callout-label" style="color:var(--gold)">The One Rule</div>
+        <div class="callout-text">${m.rule}</div>
+      </div>`;
+    }
+
+    if(m.disciplineScore){
+      html += `<div class="card"><div class="eyebrow mb-8">Daily Discipline Score (rate 1–10)</div>`;
+      m.disciplineScore.forEach((d,i)=>{
+        html += `<div class="disc-item">
+          <span class="disc-num">${i+1}.</span>
+          <span class="disc-label">${d}</span>
+        </div>`;
+      });
+      html += `</div>`;
+    }
+
+    if(m.appearance){
+      html += `<div class="eyebrow mt-8 mb-8">Appearance Upgrade</div>`;
+      m.appearance.forEach(a=>{
+        html += `<div style="display:flex;gap:10px;margin-bottom:8px">
+          <span style="color:${c}">◈</span>
+          <span style="font-size:14px">${a}</span>
+        </div>`;
+      });
+    }
+
+    if(m.confidenceChallenge){
+      html += `<div class="callout" style="background:rgba(155,89,182,.07);border:1px solid rgba(155,89,182,.25);border-left:3px solid var(--purple)">
+        <div class="callout-label" style="color:var(--purple)">Daily Confidence Challenge</div>
+        <div class="callout-text">${m.confidenceChallenge}</div>
+      </div>`;
+    }
+
+    if(m.skills){
+      html += `<div class="eyebrow mt-8 mb-8">Pick One Skill to Learn</div><div>`;
+      m.skills.forEach(s=>{
+        html += `<span class="tag" style="background:${c}11;border:1px solid ${c}44;color:${c}">${s}</span>`;
+      });
+      html += `</div>`;
+    }
+
+    el.innerHTML = html;
+  }
+
+  else if(courseTab==='challenges'){
+    let html = `<div class="eyebrow mb-8">Weekly Challenges</div>`;
+    m.weeklyChallenges.forEach((ch,i)=>{
+      html += `<div class="challenge-card" style="border-left-color:${c}">
+        <div class="challenge-week mono" style="color:${c}">Week ${i+1}</div>
+        <div class="challenge-text">${ch}</div>
+      </div>`;
+    });
+    el.innerHTML = html;
+  }
+
+  else if(courseTab==='reflect'){
+    let html = `
+      <div class="eyebrow mb-8">Month ${currentMonth} Reflection</div>
+      <p class="text-mid text-sm mb-14">Answer these at the end of Month ${currentMonth}. Be honest — reflection is where growth is cemented.</p>`;
+    m.reflection.forEach((r,i)=>{
+      html += `<div class="reflect-q">
+        <div class="reflect-label">${i+1}. ${r}</div>
+        <textarea rows="3" placeholder="Write your answer here…"></textarea>
+      </div>`;
+    });
+    el.innerHTML = html;
+  }
+}
+
+// ─── AUDIT ───────────────────────────────────────────────────────────────────
+function renderAudit(){
+  const el = document.getElementById('audit-container');
+
+  if(auditState==='loading'){
+    el.innerHTML = `<div class="loading">
+      <div class="loading-spinner"></div>
+      <p style="color:var(--t2);font-size:14px">Auditing your day…</p>
+      <p style="color:var(--t3);font-size:12px;margin-top:8px">Claude is reviewing your check-in</p>
+    </div>`;
+    return;
+  }
+
+  if(auditState==='result'){
+    renderAuditResult(el);
+    return;
+  }
+
+  // FORM
+  const sec = AUDIT_SECTIONS[auditSec];
+  const sc = SEC_COLORS[sec];
+  const qs = AUDIT_QUESTIONS.filter(q=>q.sec===sec);
+  const isLast = auditSec===AUDIT_SECTIONS.length-1;
+
+  let pillsHtml = AUDIT_SECTIONS.map((s,i)=>{
+    const active = i===auditSec;
+    const sc2 = SEC_COLORS[s];
+    return `<button class="section-pill${active?' active':''}" 
+      style="${active?`border-color:${sc2};color:${sc2};background:${sc2}18`:''}"
+      onclick="setAuditSec(${i})">${s}</button>`;
+  }).join('');
+
+  let qsHtml = qs.map(q=>{
+    const val = auditAnswers[q.id];
+    let input = '';
+    if(q.type==='yn'){
+      input = `<div class="yn-row">
+        <button class="yn-btn yes${val==='Yes'?' selected':''}" onclick="setAnswer('${q.id}','Yes')">Yes</button>
+        <button class="yn-btn no${val==='No'?' selected':''}" onclick="setAnswer('${q.id}','No')">No</button>
+      </div>`;
+    } else if(q.type==='score'){
+      const v = val||5;
+      const vc = v>=8?'var(--green)':v>=5?'var(--gold)':'var(--accent)';
+      input = `<div class="slider-row">
+        <input type="range" min="1" max="10" value="${v}" oninput="setAnswer('${q.id}',this.value);document.getElementById('sv-${q.id}').textContent=this.value;document.getElementById('sv-${q.id}').style.color=this.value>=8?'var(--green)':this.value>=5?'var(--gold)':'var(--accent)'">
+        <span class="slider-val mono" id="sv-${q.id}" style="color:${vc}">${v}</span>
+      </div>`;
+    } else if(q.type==='text'){
+      input = `<textarea rows="2" placeholder="${q.placeholder||''}" onchange="setAnswer('${q.id}',this.value)" oninput="setAnswer('${q.id}',this.value)">${val||''}</textarea>`;
+    } else if(q.type==='number'){
+      input = `<div class="number-row">
+        <span class="currency mono">$</span>
+        <input type="number" value="${val||''}" placeholder="0" oninput="setAnswer('${q.id}',this.value)">
+      </div>`;
+    }
+    return `<div class="audit-q">
+      <label class="q-label">${q.label}</label>
+      ${input}
+    </div>`;
+  }).join('');
+
+  const m = MONTHS[currentMonth-1];
+  const mc = COLORS[currentMonth-1];
+
+  el.innerHTML = `
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:18px">
+      <span style="padding:3px 10px;border-radius:20px;background:${mc}18;border:1px solid ${mc}44;color:${mc};font-family:'Courier New',monospace;font-size:10px;font-weight:700;letter-spacing:1px">Month ${currentMonth}</span>
+      <span style="font-size:13px;color:var(--t2)">${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</span>
+    </div>
+    <div class="audit-section-pills">${pillsHtml}</div>
+    <div class="audit-card" style="background:var(--card);border-left-color:${sc}">
+      <div class="eyebrow mb-8" style="color:${sc}">${sec}</div>
+      ${qsHtml}
+    </div>
+    <div class="audit-nav">
+      ${auditSec>0?`<button class="btn btn-ghost" onclick="setAuditSec(${auditSec-1})">← Back</button>`:''}
+      ${!isLast
+        ?`<button class="btn btn-primary" style="flex:1" onclick="setAuditSec(${auditSec+1})">Next →</button>`
+        :`<button class="btn btn-gold" style="flex:1" onclick="submitAudit()">Get My Audit →</button>`
+      }
+    </div>
+    ${auditState==='error'?`<p style="color:var(--accent);font-size:13px;text-align:center;margin-top:12px">Something went wrong. Please try again.</p>`:''}`;
+}
+
+function setAuditSec(i){
+  auditSec = i;
+  renderAudit();
+  window.scrollTo(0,0);
+}
+
+function setAnswer(id, val){
+  auditAnswers[id] = val;
+}
+
+async function submitAudit(){
+  auditState = 'loading';
+  renderAudit();
+
+  const lines = AUDIT_SECTIONS.map(sec=>{
+    const qs = AUDIT_QUESTIONS.filter(q=>q.sec===sec);
+    const answers = qs.map(q=>{
+      const v = auditAnswers[q.id];
+      return v!==undefined&&v!==''?`${q.label} → ${v}`:null;
+    }).filter(Boolean).join('\n');
+    return `[${sec}]\n${answers}`;
+  }).join('\n\n');
+
+  const prompt = `You are a firm but caring accountability coach. A client on Month ${currentMonth} of the 6-Month Reinvention System has submitted their daily check-in.
+
+${lines}
+
+Write a personalised audit using exactly these headers:
+
+**DAILY SCORE: [X/100]**
+Score out of 100 based on completion and quality of responses.
+
+**WHAT YOU CRUSHED TODAY**
+2–3 specific things they did well. Reference their actual answers.
+
+**WHERE YOU LEFT POINTS ON THE TABLE**
+2–3 honest observations about gaps or underperformance. Be direct but constructive.
+
+**TOMORROW'S SINGLE FOCUS**
+One specific, time-bound action for tomorrow based on today's weakest area.
+
+**COACH'S NOTE**
+One sentence. The truth about their pattern today that they need to hear. No fluff.
+
+Under 280 words. Plain language. No emojis.`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,messages:[{role:'user',content:prompt}]})
+    });
+    const data = await res.json();
+    feedbackText = (data.content||[]).map(b=>b.text||'').join('');
+    if(!feedbackText) throw new Error('empty');
+    auditState = 'result';
+  } catch(e){
+    auditState = 'error';
+  }
+  renderAudit();
+  window.scrollTo(0,0);
+}
+
+function renderAuditResult(el){
+  const mc = COLORS[currentMonth-1];
+
+  // Parse feedback
+  let parsed = feedbackText;
+  let scoreMatch = parsed.match(/\*\*DAILY SCORE:\s*([\d]+)\/100\*\*/);
+  let score = scoreMatch ? scoreMatch[1] : '—';
+
+  let sections = [];
+  const headers = ['WHAT YOU CRUSHED TODAY','WHERE YOU LEFT POINTS ON THE TABLE','TOMORROW\'S SINGLE FOCUS','COACH\'S NOTE'];
+  headers.forEach(h=>{
+    const re = new RegExp(`\\*\\*${h}\\*\\*([\\s\\S]*?)(?=\\*\\*[A-Z]|$)`,'i');
+    const m = parsed.match(re);
+    if(m) sections.push({title:h, text:m[1].trim()});
+  });
+
+  const chips = [
+    {label:'Identity',val:auditAnswers.identity_statement},
+    {label:'Woke on time',val:auditAnswers.wake_time},
+    {label:'MIT done',val:auditAnswers.mit_done},
+    {label:'Water',val:auditAnswers.water_done},
+    {label:'Exercise',val:auditAnswers.exercise_done},
+    {label:'Journaled',val:auditAnswers.journaled},
+    {label:'Read',val:auditAnswers.read_done},
+    {label:'Income action',val:auditAnswers.income_action},
+  ];
+
+  const chipsHtml = chips.map(ch=>{
+    const col = ch.val==='Yes'?'var(--green)':ch.val==='No'?'var(--accent)':'var(--t3)';
+    const sym = ch.val==='Yes'?'✓':ch.val==='No'?'✗':'—';
+    return `<span class="chip" style="border-color:${col}44;color:${col};background:${col==='var(--green)'?'rgba(46,204,113,.1)':col==='var(--accent)'?'rgba(233,69,96,.1)':'transparent'}">${sym} ${ch.label}</span>`;
+  }).join('');
+
+  const sectionsHtml = sections.map(s=>`
+    <div class="feedback-section">
+      <div class="feedback-section-title">${s.title}</div>
+      <div class="feedback-text">${s.text.replace(/\n/g,'<br>')}</div>
+    </div>`).join('<div class="divider"></div>');
+
+  el.innerHTML = `
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:18px;flex-wrap:wrap">
+      <button class="btn btn-ghost btn-sm" onclick="resetAudit()">← New Audit</button>
+      <span style="font-size:13px;color:var(--t2)">${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</span>
+    </div>
+    <div class="feedback-card">
+      <div class="eyebrow mb-8 c-gold">Coach's Audit</div>
+      <div class="feedback-score">Score: ${score} / 100</div>
+      ${sectionsHtml}
+    </div>
+    <div class="chip-row">${chipsHtml}</div>
+    <button class="btn btn-ghost btn-full" onclick="resetAudit()">Start a New Check-In</button>`;
+}
+
+function resetAudit(){
+  auditAnswers = {};
+  auditSec = 0;
+  auditState = 'form';
+  feedbackText = '';
+  renderAudit();
+}
+
+// ─── START ───────────────────────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>
